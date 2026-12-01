@@ -1,0 +1,18 @@
+# Changelog
+
+All notable changes to this project are documented here. The format follows
+[Keep a Changelog](https://keepachangelog.com/en/1.1.0/), with versions numbered
+`<major>.<minor>` and a two-digit minor (v1.00, v1.01 ... v1.10) to match the release folder names.
+
+## [Unreleased]
+
+## [1.00] - 2026-12-01
+First release.
+
+### Added
+- MAME games from its roms folder and other ROM folders (added and removed), with real names, years, makers and players from MAME, remembered.
+- Pictures from MAME's snaps or a pictures folder.
+- Tabs for All games, Favourites and Recently played; find with Clear; sort by name, year, maker or most played.
+- Play full screen or in a window; plays, time played and last played kept.
+- Check games: Works, Mostly works or Missing files.
+- Remembers the window's size and place; light and dark looks, Help and an About box.

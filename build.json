@@ -1,0 +1,21 @@
+{
+  "AppName": "Retro Games Launcher",
+  "EntryScript": "src\\Retro-Games-Launcher.ps1",
+  "Icon": "assets\\Retro-Games-Launcher.ico",
+  "Side": "Home",
+  "Description": "PowerShell/WPF tool for playing MAME arcade games",
+  "RequireAdmin": false,
+  "Release": {
+    "Files": {
+      "Retro-Games-Launcher.ps1": "src\\Retro-Games-Launcher.ps1",
+      "New-RetroGamesLauncherShortcut.ps1": "src\\New-RetroGamesLauncherShortcut.ps1",
+      "Retro Games Launcher.cmd": "release\\Retro Games Launcher.cmd",
+      "assets\\Retro-Games-Launcher.ico": "assets\\Retro-Games-Launcher.ico",
+      "assets\\Retro-Games-Launcher.png": "assets\\Retro-Games-Launcher.png",
+      "README.md": "README.md",
+      "CHANGELOG.md": "CHANGELOG.md",
+      "LICENSE": "LICENSE"
+    },
+    "Shortcut": "New-RetroGamesLauncherShortcut.ps1"
+  }
+}
