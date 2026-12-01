@@ -566,7 +566,7 @@ PLAYING
 Play (or double-click a game) starts it full screen; Play in a window starts it in a window. In MAME, Esc ends the game and Tab opens MAME's own menu (controls, settings). Each game remembers how often and how long you've played it, and when.
 
 FAVOURITES AND TABS
-The star marks a game as a favourite. The tabs show All games, your Favourites, and Recently played (newest first). Find shows only the games with all the words you type (in the name, year, maker or ROM name); Clear empties it. Sort puts them in order of name, year or maker.
+The star marks a game as a favourite. The tabs show All games, Working games (the ones Check games found work, or mostly work), your Favourites, and Recently played (newest first). Find shows only the games with all the words you type (in the name, year, maker or ROM name); Clear empties it. Sort puts them in order of name, year or maker.
 
 WILL IT WORK?
 Check games asks MAME whether each game's ROM files are complete: "Works" (green), "Missing files" (red), or "Mostly works" (amber: MAME says the game isn't emulated perfectly). Check this game does just the one picked.
@@ -886,6 +886,7 @@ function Update-Tabs {
     $all = @($script:Games)
     $tabs = @(
         [pscustomobject]@{ Key = ''; Name = 'All games'; Count = $all.Count },
+        [pscustomobject]@{ Key = 'Works'; Name = 'Working games'; Count = @($all | Where-Object { $_.Check -like 'Works*' -or $_.Check -like 'Mostly*' }).Count },
         [pscustomobject]@{ Key = 'Fav'; Name = 'Favourites'; Count = @($all | Where-Object { $_.Favourite }).Count },
         [pscustomobject]@{ Key = 'Recent'; Name = 'Recently played'; Count = @($all | Where-Object { $_.Plays -gt 0 }).Count })
     $script:TabsLoading = $true
@@ -919,7 +920,8 @@ function Show-Games {
     $ui.TxtNoGames.Text = if (-not (Get-MamePath) -and -not $all.Count) { 'Find MAME... (below) to pick mame.exe; its roms folder is read straight away.' }
         elseif (-not $all.Count) { 'No games (zip or 7z ROM files) in the folders. Add folder... adds one.' }
         elseif ($script:Tab -eq 'Fav') { 'No favourites yet: the star on a game marks it.' }
-        elseif ($script:Tab -eq 'Recent') { 'Nothing played yet.' } else { 'No games match.' }
+        elseif ($script:Tab -eq 'Recent') { 'Nothing played yet.' }
+        elseif ($script:Tab -eq 'Works') { 'No games checked yet: press Check games (top right) to find the ones that work.' } else { 'No games match.' }
     Update-Tabs
 }
 
@@ -1252,6 +1254,7 @@ try {
         param($g)
         if ($script:Tab -eq 'Fav' -and -not $g.Favourite) { return $false }
         if ($script:Tab -eq 'Recent' -and $g.Plays -lt 1) { return $false }
+        if ($script:Tab -eq 'Works' -and -not ($g.Check -like 'Works*' -or $g.Check -like 'Mostly*')) { return $false }
         $q = $script:UI.TxtFind.Text.Trim().ToLowerInvariant()
         if (-not $q) { return $true }
         $all = "$($g.Title) $($g.Name) $($g.Year) $($g.Maker)".ToLowerInvariant()

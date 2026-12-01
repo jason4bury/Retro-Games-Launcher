@@ -12,7 +12,7 @@ First release.
 ### Added
 - MAME games from its roms folder and other ROM folders (added and removed), with real names, years, makers and players from MAME, remembered.
 - Pictures from MAME's snaps or a pictures folder.
-- Tabs for All games, Favourites and Recently played; find with Clear; sort by name, year, maker or most played.
+- Tabs for All games, Working games, Favourites and Recently played; find with Clear; sort by name, year, maker or most played.
 - Play full screen or in a window; plays, time played and last played kept.
 - Check games: Works, Mostly works or Missing files (listed); a complete other version in the same zip is played instead.
 - Remembers the window's size and place; light and dark looks, Help and an About box.

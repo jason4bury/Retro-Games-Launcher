@@ -14,7 +14,7 @@ Retro Games Launcher is a PowerShell/WPF front for [MAME](https://www.mamedev.or
 
 - **Real names**, year, maker and players for every ROM (`1943.zip` shows as *1943: The Battle of Midway*), asked of MAME itself a few at a time and remembered.
 - **Pictures**: the snaps MAME saves when you press F12 while playing, or a folder of game pictures of your own.
-- **Tabs**: All games, Favourites (the star) and Recently played. **Find** by name, year, maker or ROM name, with **Clear**; sort by name, year, maker or most played.
+- **Tabs**: All games, Working games (the ones Check games found work), Favourites (the star) and Recently played. **Find** by name, year, maker or ROM name, with **Clear**; sort by name, year, maker or most played.
 - **Play** full screen or **Play in a window** (or double-click). Each game remembers how often and how long it's been played, and when.
 - **Check games**: asks MAME whether each game's ROM files are complete: *Works*, *Mostly works* (MAME says it isn't emulated perfectly) or *Missing files*, with the missing files listed. When another version of the game in the same zip is complete (a Japanese or bootleg version, say), it plays that one instead.
 - MAME's own `roms` folder is read straight away; **Add folder...** / **Remove folder** for other folders of ROMs.
