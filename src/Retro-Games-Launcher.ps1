@@ -569,7 +569,9 @@ FAVOURITES AND TABS
 The star marks a game as a favourite. The tabs show All games, your Favourites, and Recently played (newest first). Find shows only the games with all the words you type (in the name, year, maker or ROM name); Clear empties it. Sort puts them in order of name, year or maker.
 
 WILL IT WORK?
-Check games asks MAME whether each game's ROM files are complete: "Works" (green), "Missing files" (red: the zip is incomplete or for a different MAME version), or "Mostly works" (amber: MAME says the game isn't emulated perfectly). Check this game does just the one picked.
+Check games asks MAME whether each game's ROM files are complete: "Works" (green), "Missing files" (red), or "Mostly works" (amber: MAME says the game isn't emulated perfectly). Check this game does just the one picked.
+When a game's own files are incomplete but another version of it in the same zip is complete (a Japanese or bootleg version, say), it says "Works as another version" and Play starts that one.
+For a game with missing files, the details list the files MAME couldn't find. Usually the zip was made for an older version of MAME: newer MAMEs often want extra small chips or renamed files. Either use ROM sets made for your version of MAME (only for games you own), or keep the older MAME the zips were made for and pick it with Find MAME....
 
 LOOK
 The Look button switches between Light, Dark and the same as Windows, from the next start.
@@ -625,6 +627,11 @@ public class Game : INotifyPropertyChanged {
     public string Players { get { return players ?? ""; } set { players = value; Raise("Players"); Raise("Info"); } }
     /// <summary>MAME's word for how well it plays: good, imperfect, preliminary.</summary>
     public string Driver { get { return driver ?? ""; } set { driver = value; Raise("Driver"); } }
+    string playAs, missing;
+    /// <summary>Another version (clone) in the same zip that MAME can play when the game's own set is incomplete.</summary>
+    public string PlayAs { get { return playAs ?? ""; } set { playAs = value; Raise("PlayAs"); } }
+    /// <summary>The files MAME said were missing or wrong, last time it was checked.</summary>
+    public string Missing { get { return missing ?? ""; } set { missing = value; Raise("Missing"); } }
     public string Info {
         get {
             System.Collections.Generic.List<string> p = new System.Collections.Generic.List<string>();
@@ -691,7 +698,7 @@ function Read-Known {
 function Save-Known {
     foreach ($g in $script:Games) {
         $script:Known[$g.Name] = [pscustomobject]@{ Name = $g.Name; Title = $(if ($g.Title -ne $g.Name) { $g.Title } else { '' }); Year = $g.Year; Maker = $g.Maker; Players = $g.Players
-            Driver = $g.Driver; Check = $g.Check; Favourite = $g.Favourite; Plays = $g.Plays; Seconds = $g.Seconds; LastPlayed = $g.LastPlayed }
+            Driver = $g.Driver; Check = $g.Check; PlayAs = $g.PlayAs; Missing = $g.Missing; Favourite = $g.Favourite; Plays = $g.Plays; Seconds = $g.Seconds; LastPlayed = $g.LastPlayed }
     }
     try { ConvertTo-Json -InputObject @($script:Known.Values) -Depth 3 | Set-Content -LiteralPath $script:DataPath -Encoding UTF8 }
     catch { Write-AppLog "games.json couldn't be saved: $($_.Exception.Message)" }
@@ -730,6 +737,7 @@ function Read-Games {
                 if ($k.Title) { $g.Title = $k.Title }; $g.Year = $k.Year; $g.Maker = $k.Maker; $g.Players = $k.Players; $g.Driver = $k.Driver
                 $g.Favourite = [bool]$k.Favourite; $g.Plays = [int]$k.Plays; $g.Seconds = [long]$k.Seconds; $g.LastPlayed = $k.LastPlayed
                 if ($k.Check) { Set-Check $g $k.Check }
+                if ($k.PlayAs) { $g.PlayAs = $k.PlayAs }; if ($k.Missing) { $g.Missing = $k.Missing }
             }
             $g.Picture = Find-Picture $name
             $script:Games.Add($g)
@@ -762,9 +770,17 @@ $script:MameScript = {
             $drv = ''; if ($m.driver) { $drv = [string]$m.driver.status }
             return [pscustomobject]@{ Name = $Name; Found = $true; Title = [string]$m.description; Year = [string]$m.year; Maker = [string]$m.manufacturer; Players = $players; Driver = $drv }
         } else {
+            $ok = { param($o, $n) $o -match "romset $([regex]::Escape($n)) (\[\S+\] )?is (good|best available)" }
             $out = (& $Mame -rompath $RomPath -verifyroms $Name 2>&1 | Out-String)
-            $res = if ($out -match "romset $([regex]::Escape($Name)) .*is good") { 'Works' } elseif ($out -match 'is best available') { 'Works' } elseif ($out -match 'is bad|NOT FOUND|not found|incorrect') { 'Missing files' } else { 'Missing files' }
-            return [pscustomobject]@{ Name = $Name; Result = $res; Text = $out.Trim() }
+            $missing = @(($out -split "`n") | Where-Object { $_ -match 'NOT FOUND|INCORRECT|WRONG' } | ForEach-Object { ($_ -replace '^\s*\S+\s*:\s*', '' -replace '\s+\(\d+ bytes\).*$', '').Trim() } | Select-Object -Unique)
+            if (& $ok $out $Name) { return [pscustomobject]@{ Name = $Name; Result = 'Works'; PlayAs = ''; Missing = '' } }
+            # Another version of the game (a clone) in the same zip may be complete: MAME can play that one instead.
+            $clones = @((& $Mame -listclones $Name 2>$null) | Where-Object { $_ -match "^\s*(\S+)\s+$([regex]::Escape($Name))\s*$" } | ForEach-Object { $Matches[1] })
+            foreach ($c in $clones) {
+                $co = (& $Mame -rompath $RomPath -verifyroms $c 2>&1 | Out-String)
+                if (& $ok $co $c) { return [pscustomobject]@{ Name = $Name; Result = 'Works'; PlayAs = $c; Missing = ($missing -join '; ') } }
+            }
+            return [pscustomobject]@{ Name = $Name; Result = 'Missing files'; PlayAs = ''; Missing = ($missing -join '; ') }
         }
     } catch { return [pscustomobject]@{ Name = $Name; Found = $false; Result = 'Missing files'; Text = $_.Exception.Message } }
     finally { Pop-Location }
@@ -805,6 +821,8 @@ function Update-MameJob {
                 elseif ($res) { $g.Year = '?'; Set-Check $g 'Not a game this MAME knows' }
             } elseif ($res) {
                 $result = $res.Result
+                $g.PlayAs = $res.PlayAs; $g.Missing = $res.Missing
+                if ($result -eq 'Works' -and $res.PlayAs) { $result = "Works as another version ($($res.PlayAs))" }
                 if ($result -eq 'Works' -and $g.Driver -in 'imperfect', 'preliminary') { $result = "Mostly works ($($g.Driver))" }
                 Set-Check $g $result
             }
@@ -833,7 +851,7 @@ function Start-Game([switch]$Window) {
     if (-not $g) { return }
     $mame = Get-MamePath
     if (-not $mame) { [void](Show-AppMessage 'MAME wasn''t found. Press Find MAME... and pick mame.exe.'); return }
-    $mameArgs = @($g.Name, '-rompath', "`"$((Get-RomFolders) -join ';')`"")
+    $mameArgs = @($(if ($g.PlayAs) { $g.PlayAs } else { $g.Name }), '-rompath', "`"$((Get-RomFolders) -join ';')`"")
     if ($Window) { $mameArgs += '-window' }
     try { $p = Start-Process -FilePath $mame -ArgumentList $mameArgs -WorkingDirectory (Split-Path -Parent $mame) -PassThru -ErrorAction Stop }
     catch { [void](Show-AppMessage "MAME couldn't be started:`n`n$($_.Exception.Message)"); return }
@@ -928,7 +946,9 @@ function Show-Detail {
         $(if ($g.Year) { "Year: $($g.Year)" }), $(if ($g.Maker) { "Made by: $($g.Maker)" }),
         $(if ($g.Players -and $g.Players -ne '0') { "Players: $($g.Players)" }),
         $(if ($g.Driver) { "MAME plays it: $(switch ($g.Driver) { 'good' { 'well' } 'imperfect' { 'with some faults' } 'preliminary' { 'only partly' } default { $g.Driver } })" }),
-        "ROM file: $($g.RomPath)") | Where-Object { $_ }) -join "`n"
+        "ROM file: $($g.RomPath)",
+        $(if ($g.PlayAs) { "Plays as $($g.PlayAs): another version in the same zip that's complete" }),
+        $(if ($g.Missing) { "Missing or wrong in the zip: $(@($g.Missing -split '; ' | Select-Object -First 8) -join ', ')$(if (@($g.Missing -split '; ').Count -gt 8) { ' ...' })" })) | Where-Object { $_ }) -join "`n"
     $ui.BtnFav.Content = if ($g.Favourite) { 'Not a favourite' } else { 'Favourite' }
     $ui.BtnPlay.IsEnabled = [bool](Get-MamePath); $ui.BtnPlayWindow.IsEnabled = [bool](Get-MamePath); $ui.BtnCheckOne.IsEnabled = [bool](Get-MamePath) -and -not $script:MameJob
 }
