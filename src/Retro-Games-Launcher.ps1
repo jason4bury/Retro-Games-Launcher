@@ -717,7 +717,7 @@ function Read-Games {
     Show-Setup
     $script:Games.Clear()
     $seen = @{}
-    foreach ($f in Get-RomFolders) {
+    foreach ($f in (Get-RomFolders).ToArray()) {
         if (-not (Test-Path -LiteralPath $f)) { continue }
         foreach ($z in @(Get-ChildItem -LiteralPath $f -File -ErrorAction SilentlyContinue | Where-Object { $script:RomExts -contains $_.Extension.ToLowerInvariant() })) {
             $name = [IO.Path]::GetFileNameWithoutExtension($z.Name).ToLowerInvariant()
