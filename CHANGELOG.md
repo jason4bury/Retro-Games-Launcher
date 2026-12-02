@@ -14,5 +14,5 @@ First release.
 - Pictures from MAME's snaps or a pictures folder.
 - Tabs for All games, Working games, Favourites and Recently played; find with Clear; sort by name, year, maker or most played.
 - Play full screen or in a window; plays, time played and last played kept.
-- Check games: Works, Mostly works or Missing files (listed); a complete other version in the same zip is played instead.
+- Check games: Works, Mostly works or Missing files (listed); a complete other version in the same zip is played instead, and a game with missing files says it won't work rather than starting.
 - Remembers the window's size and place; light and dark looks, Help and an About box.

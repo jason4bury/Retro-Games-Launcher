@@ -571,7 +571,7 @@ The star marks a game as a favourite. The tabs show All games, Working games (th
 WILL IT WORK?
 Check games asks MAME whether each game's ROM files are complete: "Works" (green), "Missing files" (red), or "Mostly works" (amber: MAME says the game isn't emulated perfectly). Check this game does just the one picked.
 When a game's own files are incomplete but another version of it in the same zip is complete (a Japanese or bootleg version, say), it says "Works as another version" and Play starts that one.
-For a game with missing files, the details list the files MAME couldn't find. Usually the zip was made for an older version of MAME: newer MAMEs often want extra small chips or renamed files. Either use ROM sets made for your version of MAME (only for games you own), or keep the older MAME the zips were made for and pick it with Find MAME....
+For a game with missing files, Play doesn't start it (it would only flash up and close): it says it won't work and lists the files MAME couldn't find, as the details do. Usually the zip was made for an older version of MAME: newer MAMEs often want extra small chips or renamed files. Either use ROM sets made for your version of MAME (only for games you own), or keep the older MAME the zips were made for and pick it with Find MAME....
 
 LOOK
 The Look button switches between Light, Dark and the same as Windows, from the next start.
@@ -851,6 +851,14 @@ function Start-Game([switch]$Window) {
     if (-not $g) { return }
     $mame = Get-MamePath
     if (-not $mame) { [void](Show-AppMessage 'MAME wasn''t found. Press Find MAME... and pick mame.exe.'); return }
+    # A game MAME has said won't run isn't started: it would only flash up and close.
+    if ($g.Check -like 'Missing*' -and -not $g.PlayAs) {
+        $list = @($g.Missing -split '; ' | Where-Object { $_ } | Select-Object -First 6)
+        $why = if ($list.Count) { "`n`nMissing or wrong in $($g.Name).zip: $($list -join ', ')$(if (@($g.Missing -split '; ').Count -gt 6) { ' ...' })" } else { '' }
+        [void](Show-AppMessage "$($g.Title) won't work: MAME says some of its files are missing.$why`n`nThe zip is probably for an older version of MAME. A ROM set made for your MAME (for a game you own), or the older MAME the zip was made for, would run it. If you change the zip, press Check this game." 'Won''t work')
+        Set-Status "$($g.Title) wasn't started: its files are missing." 'Warn'
+        return
+    }
     $mameArgs = @($(if ($g.PlayAs) { $g.PlayAs } else { $g.Name }), '-rompath', "`"$((Get-RomFolders) -join ';')`"")
     if ($Window) { $mameArgs += '-window' }
     try { $p = Start-Process -FilePath $mame -ArgumentList $mameArgs -WorkingDirectory (Split-Path -Parent $mame) -PassThru -ErrorAction Stop }
