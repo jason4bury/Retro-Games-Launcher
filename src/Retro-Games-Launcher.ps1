@@ -26,7 +26,7 @@ $ErrorActionPreference = 'Stop'
 # The version lives here and in CHANGELOG.md; Build.cmd stops if they disagree.
 # Two-digit minor: 1.00, 1.01 ... 1.10. The release folder is "Retro Games Launcher v<version>".
 $script:AppName     = 'Retro Games Launcher'
-$script:AppVersion  = '1.03'
+$script:AppVersion  = '1.04'
 $script:Description = 'PowerShell/WPF tool for playing MAME arcade games'
 $script:Copyright   = 'Copyright (c) 2026 Jason Rhodes'
 $script:RepoUrl     = 'https://github.com/jason4bury/Retro-Games-Launcher'
@@ -710,7 +710,7 @@ Retro Games Launcher is a friendlier front for MAME, the arcade-machine emulator
 
 SETTING UP
 Find MAME... picks mame.exe (the version you have; MAME itself is free from mamedev.org). The roms folder beside it is used straight away; Add folder... adds other folders of ROMs (zip or 7z files), and Remove folder takes one off the list (the files aren't touched). Look again reads the folders again after you've added or removed games.
-Names, years and makers come from MAME itself, a few games at a time the first time (a bar shows how far it has got); they're remembered, so after that the list is there at once.
+Names, years and makers come from MAME itself, a few games at a time the first time (a bar shows how far it has got); they're remembered, so after that the list is there at once. Stop, beside the bar, stops this (or Check games) part-way; what's been done so far is kept.
 
 PICTURES
 Each game shows the picture MAME saves when you press F12 while playing (in MAME's snap folder), so pictures appear as you play. If you have a folder of game pictures (snaps or title screens named like the games, such as dkong.png), Pictures... picks it and those are used first.

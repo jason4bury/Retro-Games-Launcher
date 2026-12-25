@@ -6,6 +6,11 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+## [1.04] - 2026-12-25
+
+### Changed
+- **Help** now names every button: Stop (beside the bar while MAME is asked about games or checks them).
+
 ## [1.03] - 2026-12-13
 
 ### Changed
