@@ -26,7 +26,7 @@ $ErrorActionPreference = 'Stop'
 # The version lives here and in CHANGELOG.md; Build.cmd stops if they disagree.
 # Two-digit minor: 1.00, 1.01 ... 1.10. The release folder is "Retro Games Launcher v<version>".
 $script:AppName     = 'Retro Games Launcher'
-$script:AppVersion  = '1.04'
+$script:AppVersion  = '1.05'
 $script:Description = 'PowerShell/WPF tool for playing MAME arcade games'
 $script:Copyright   = 'Copyright (c) 2026 Jason Rhodes'
 $script:RepoUrl     = 'https://github.com/jason4bury/Retro-Games-Launcher'
@@ -287,7 +287,7 @@ function Test-DarkLook {
         'Dark' { return $true }
         'System' {
             try { return ([int](Get-ItemProperty 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Themes\Personalize' -Name AppsUseLightTheme -ErrorAction Stop).AppsUseLightTheme -eq 0) }
-            catch { return $false }
+            catch { return $false }  # deliberate: the Windows light/dark setting cannot be read, so the light look
         }
         default { return $false }
     }
