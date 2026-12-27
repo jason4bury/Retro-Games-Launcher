@@ -26,7 +26,7 @@ $ErrorActionPreference = 'Stop'
 # The version lives here and in CHANGELOG.md; Build.cmd stops if they disagree.
 # Two-digit minor: 1.00, 1.01 ... 1.10. The release folder is "Retro Games Launcher v<version>".
 $script:AppName     = 'Retro Games Launcher'
-$script:AppVersion  = '1.05'
+$script:AppVersion  = '1.06'
 $script:Description = 'PowerShell/WPF tool for playing MAME arcade games'
 $script:Copyright   = 'Copyright (c) 2026 Jason Rhodes'
 $script:RepoUrl     = 'https://github.com/jason4bury/Retro-Games-Launcher'
@@ -705,54 +705,118 @@ function Show-About {
 #  Help
 # ---------------------------------------------------------------------------
 $script:HelpText = @'
-WHAT IT DOES
+=== Getting started
+## What it does
 Retro Games Launcher is a friendlier front for MAME, the arcade-machine emulator. It lists the games in your ROM folders by their real names (not "1943.zip" but "1943: The Battle of Midway"), with a picture, the year and the maker, keeps your favourites and what you've played, and starts a game with one click.
-
-SETTING UP
-Find MAME... picks mame.exe (the version you have; MAME itself is free from mamedev.org). The roms folder beside it is used straight away; Add folder... adds other folders of ROMs (zip or 7z files), and Remove folder takes one off the list (the files aren't touched). Look again reads the folders again after you've added or removed games.
+## Setting up
+- Find MAME... picks mame.exe (the version you have; MAME itself is free from mamedev.org). The roms folder beside it is used straight away.
+- Add folder... adds other folders of ROMs (zip or 7z files), and Remove folder takes one off the list (the files aren't touched).
+- Look again reads the folders again after you've added or removed games.
 Names, years and makers come from MAME itself, a few games at a time the first time (a bar shows how far it has got); they're remembered, so after that the list is there at once. Stop, beside the bar, stops this (or Check games) part-way; what's been done so far is kept.
 
-PICTURES
+=== Playing
+## Playing
+- Play (or double-click a game) starts it full screen; Play in a window starts it in a window.
+- In MAME, Esc ends the game and Tab opens MAME's own menu (controls, settings).
+- Each game remembers how often and how long you've played it, and when.
+- Show in folder shows the game's zip in File Explorer.
+## Favourites and tabs
+The star marks a game as a favourite. The tabs show All games, Working games (the ones Check games found work, or mostly work), your Favourites, and Recently played (newest first).
+- Find shows only the games with all the words you type (in the name, year, maker or ROM name); Clear empties it.
+- Sort puts them in order of name, year, maker or most played.
+## Pictures
 Each game shows the picture MAME saves when you press F12 while playing (in MAME's snap folder), so pictures appear as you play. If you have a folder of game pictures (snaps or title screens named like the games, such as dkong.png), Pictures... picks it and those are used first.
 
-PLAYING
-Play (or double-click a game) starts it full screen; Play in a window starts it in a window. In MAME, Esc ends the game and Tab opens MAME's own menu (controls, settings). Each game remembers how often and how long you've played it, and when. Show in folder shows the game's zip in File Explorer.
-
-FAVOURITES AND TABS
-The star marks a game as a favourite. The tabs show All games, Working games (the ones Check games found work, or mostly work), your Favourites, and Recently played (newest first). Find shows only the games with all the words you type (in the name, year, maker or ROM name); Clear empties it. Sort puts them in order of name, year, maker or most played.
-
-WILL IT WORK?
-Check games asks MAME whether each game's ROM files are complete: "Works" (green), "Missing files" (red), or "Mostly works" (amber: MAME says the game isn't emulated perfectly). Check this game does just the one picked.
+=== Will it work?
+## Checking games
+Check games asks MAME whether each game's ROM files are complete:
+- "Works" (green).
+- "Missing files" (red).
+- "Mostly works" (amber: MAME says the game isn't emulated perfectly).
+Check this game does just the one picked.
 When a game's own files are incomplete but another version of it in the same zip is complete (a Japanese or bootleg version, say), it says "Works as another version" and Play starts that one.
+## Missing files
 For a game with missing files, Play doesn't start it (it would only flash up and close): it says it won't work and lists the files MAME couldn't find, as the details do. Usually the zip was made for an older version of MAME: newer MAMEs often want extra small chips or renamed files. Either use ROM sets made for your version of MAME (only for games you own), or keep the older MAME the zips were made for and pick it with Find MAME....
 
-LOOK
+=== More
+## Look
 The Look button switches between Light, Dark and the same as Windows, from the next start.
 '@
 
 function Show-Help {
+    <# Help, one page per topic (buttons along the top). -Topic opens a page, such as More. #>
+    param([string]$Topic = 'Getting started', $Owner = $script:Window)
     $x = @'
 <Window xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-        Width="680" Height="620" ShowInTaskbar="False" WindowStartupLocation="CenterOwner"
-        FontFamily="Segoe UI" FontSize="13.5" Background="{Card}" Foreground="{Ink}">
+        Width="1100" Height="880" ShowInTaskbar="False" WindowStartupLocation="CenterOwner"
+        FontFamily="Segoe UI" FontSize="14.5" Background="{Card}" Foreground="{Ink}">
   <Window.Resources>
 STYLES
   </Window.Resources>
-  <DockPanel Margin="22,18,22,16">
+  <DockPanel Margin="24,18,24,16">
+    <WrapPanel x:Name="HelpTabs" DockPanel.Dock="Top" Margin="0,0,0,14"/>
     <Button x:Name="HelpClose" DockPanel.Dock="Bottom" Content="Close" HorizontalAlignment="Right" MinWidth="80" Margin="0,14,0,0" IsCancel="True" IsDefault="True"/>
-    <ScrollViewer VerticalScrollBarVisibility="Auto"><TextBlock x:Name="HelpText" TextWrapping="Wrap" LineHeight="21" Margin="0,0,10,0"/></ScrollViewer>
+    <Border BorderBrush="{Line}" BorderThickness="0,1,0,0" Padding="0,10,0,0">
+      <ScrollViewer x:Name="HelpScroll" VerticalScrollBarVisibility="Auto"><StackPanel x:Name="HelpHost" Margin="0,0,14,0" MaxWidth="880" HorizontalAlignment="Left"/></ScrollViewer>
+    </Border>
   </DockPanel>
 </Window>
 '@.Replace('STYLES', $script:Styles)
-    $w = New-XamlWindow $x $script:Window
+    $w = New-XamlWindow $x $Owner
     $w.Title = "$script:AppName Help"
-    $tb = $w.FindName('HelpText')
+    $pages = [ordered]@{}
+    $name = ''
     foreach ($line in ($script:HelpText -split "`r?`n")) {
-        if ($tb.Inlines.Count) { $tb.Inlines.Add((New-Object Windows.Documents.LineBreak)) }
-        $run = New-Object Windows.Documents.Run $line
-        if ($line -cmatch '^[0-9. ]*[A-Z][A-Z ?]+$') { $run.FontWeight = 'SemiBold'; $run.Foreground = Get-Brush 'Accent' }
-        $tb.Inlines.Add($run)
+        if ($line -match '^=== (.+)$') { $name = $Matches[1]; $pages[$name] = New-Object System.Collections.Generic.List[string]; continue }
+        if ($name) { $pages[$name].Add($line) }
     }
+    $state = @{ Window = $w; Pages = $pages; Host = $w.FindName('HelpHost'); Scroll = $w.FindName('HelpScroll'); Tabs = $w.FindName('HelpTabs'); Buttons = @{} }
+    $state.Show = {
+        param($st, [string]$Page)
+        $hostPanel = $st.Host
+        $hostPanel.Children.Clear()
+        foreach ($k in $st.Buttons.Keys) {
+            $b = $st.Buttons[$k]
+            if ($k -eq $Page) { $b.Style = $st.Window.FindResource('Accent') } else { $b.ClearValue([Windows.FrameworkElement]::StyleProperty) }
+        }
+        $title = New-Object Windows.Controls.TextBlock
+        $title.Text = $Page; $title.FontSize = 22; $title.FontWeight = 'SemiBold'; $title.Margin = '0,0,0,4'
+        [void]$hostPanel.Children.Add($title)
+        foreach ($line in $st.Pages[$Page]) {
+            if (-not $line.Trim()) { continue }
+            $tb = New-Object Windows.Controls.TextBlock
+            $tb.TextWrapping = 'Wrap'; $tb.LineHeight = 22
+            if ($line -match '^## (.+)$') {
+                $tb.Text = $Matches[1]; $tb.FontWeight = 'SemiBold'; $tb.FontSize = 16; $tb.Foreground = Get-Brush 'Accent'; $tb.Margin = '0,16,0,6'
+                [void]$hostPanel.Children.Add($tb); continue
+            }
+            $mark = ''
+            if ($line -match '^(\d+)\. (.+)$') { $mark = "$($Matches[1])."; $line = $Matches[2] }
+            elseif ($line -match '^- (.+)$') { $mark = [string][char]0x2022; $line = $Matches[1] }
+            if ($mark) {
+                $row = New-Object Windows.Controls.DockPanel
+                $row.Margin = '6,2,0,4'
+                $m = New-Object Windows.Controls.TextBlock
+                $m.Text = $mark; $m.Width = 26; $m.Foreground = Get-Brush 'Accent'; $m.FontWeight = 'SemiBold'; $m.LineHeight = 22
+                [Windows.Controls.DockPanel]::SetDock($m, 'Left')
+                $tb.Text = $line
+                [void]$row.Children.Add($m); [void]$row.Children.Add($tb)
+                [void]$hostPanel.Children.Add($row); continue
+            }
+            $tb.Text = $line; $tb.Margin = '0,0,0,6'
+            [void]$hostPanel.Children.Add($tb)
+        }
+        $st.Scroll.ScrollToTop()
+    }
+    foreach ($p in $pages.Keys) {
+        $b = New-Object Windows.Controls.Button
+        $b.Content = $p; $b.Margin = '0,0,8,8'; $b.MinWidth = 90; $b.Tag = @{ St = $state; Page = $p }
+        $b.Add_Click({ & $this.Tag.St.Show $this.Tag.St $this.Tag.Page })
+        $state.Buttons[$p] = $b
+        [void]$state.Tabs.Children.Add($b)
+    }
+    if (-not $pages.Contains($Topic)) { $Topic = @($pages.Keys)[0] }
+    & $state.Show $state $Topic
     $w.FindName('HelpClose').Add_Click({ [Windows.Window]::GetWindow($this).Close() })
     [void]$w.ShowDialog()
 }
